@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ServiceNow CSA Quiz 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #1e3a5f;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Sora', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow-orb {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,212,255,0.06) 0%, transparent 70%);
+    top: -200px;
+    right: -200px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow-orb2 {
+    position: fixed;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,58,237,0.06) 0%, transparent 70%);
+    bottom: -100px;
+    left: -100px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* SCREENS */
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+
+  /* ── HOME SCREEN ── */
+  #home {
+    text-align: center;
+    gap: 0;
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 4px;
+    padding: 6px 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  .logo-badge::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: blink 1.5s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  h1.title {
+    font-family: var(--mono);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 48px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+
+  .stat-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 28px;
+    text-align: center;
+  }
+
+  .stat-pill .num {
+    font-family: var(--mono);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    display: block;
+  }
+
+  .stat-pill .lbl {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 32px;
+  }
+
+  .mode-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .mode-card:hover, .mode-card.selected {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.07);
+  }
+
+  .mode-card.selected {
+    box-shadow: 0 0 20px rgba(0,212,255,0.15);
+  }
+
+  .mode-icon { font-size: 1.8rem; margin-bottom: 8px; }
+  .mode-name { font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+  .mode-desc { font-size: 0.75rem; color: var(--muted); }
+
+  .btn-start {
+    background: linear-gradient(135deg, var(--accent), #0099cc);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 16px 48px;
+    font-family: var(--mono);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    box-shadow: 0 0 30px rgba(0,212,255,0.3);
+  }
+
+  .btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 50px rgba(0,212,255,0.5);
+  }
+
+  /* ── QUIZ SCREEN ── */
+  #quiz {
+    padding: 20px;
+    align-items: stretch;
+    max-width: 820px;
+    margin: 0 auto;
+    width: 100%;
+    gap: 0;
+  }
+
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding: 14px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .q-counter {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+
+  .domain-tag {
+    background: rgba(124,58,237,0.2);
+    border: 1px solid rgba(124,58,237,0.4);
+    color: #a78bfa;
+    font-size: 0.7rem;
+    font-family: var(--mono);
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .timer-box {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--warning);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .timer-box.danger { color: var(--danger); animation: pulse 1s infinite; }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+  .progress-bar {
+    width: 100%;
+    height: 4px;
+    background: var(--surface);
+    border-radius: 2px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+
+  .q-text {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    font-weight: 400;
+    color: #f1f5f9;
+    margin-bottom: 24px;
+  }
+
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.18s;
+    font-size: 0.92rem;
+    line-height: 1.4;
+  }
+
+  .option:hover:not(.disabled) {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.05);
+    transform: translateX(4px);
+  }
+
+  .option-key {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--muted);
+    transition: all 0.18s;
+  }
+
+  .option.selected { border-color: var(--accent); background: rgba(0,212,255,0.08); }
+  .option.selected .option-key { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  .option.correct { border-color: var(--success); background: rgba(16,185,129,0.1); }
+  .option.correct .option-key { background: var(--success); color: #000; border-color: var(--success); }
+
+  .option.wrong { border-color: var(--danger); background: rgba(239,68,68,0.08); }
+  .option.wrong .option-key { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  .option.disabled { cursor: default; }
+
+  .explanation-box {
+    margin-top: 16px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    display: none;
+    border-left: 3px solid;
+  }
+
+  .explanation-box.show { display: block; }
+  .explanation-box.correct-exp { background: rgba(16,185,129,0.08); border-color: var(--success); color: #6ee7b7; }
+  .explanation-box.wrong-exp { background: rgba(239,68,68,0.08); border-color: var(--danger); color: #fca5a5; }
+
+  .quiz-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .score-mini {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .score-mini span { color: var(--accent); }
+
+  .btn-next {
+    background: var(--accent2);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 32px;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    display: none;
+  }
+
+  .btn-next.visible { display: block; }
+  .btn-next:hover { background: #6d28d9; transform: translateY(-1px); }
+
+  /* ── RESULTS SCREEN ── */
+  #results {
+    text-align: center;
+    gap: 0;
+    padding: 40px 20px;
+  }
+
+  .result-badge {
+    font-size: 4rem;
+    margin-bottom: 16px;
+  }
+
+  .result-title {
+    font-family: var(--mono);
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .result-sub {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 40px;
+  }
+
+  .score-circle-wrap {
+    margin-bottom: 40px;
+  }
+
+  .score-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) var(--pct), var(--surface) 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .score-circle::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .score-inner {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+
+  .score-pct {
+    font-family: var(--mono);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .score-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  .domain-breakdown {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto 40px;
+  }
+
+  .domain-row {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: left;
+  }
+
+  .domain-row .d-name { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+  .domain-row .d-bar { height: 6px; background: var(--surface); border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+  .domain-row .d-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+  .domain-row .d-score { font-family: var(--mono); font-size: 0.85rem; color: var(--text); }
+
+  .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .btn-retry {
+    background: transparent;
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    border-radius: 8px;
+    padding: 12px 28px;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .btn-retry:hover { background: rgba(0,212,255,0.1); }
+
+  .pass-msg {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 32px;
+    letter-spacing: 1px;
+  }
+
+  .pass-msg.pass { background: rgba(16,185,129,0.15); color: var(--success); border: 1px solid var(--success); }
+  .pass-msg.fail { background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid var(--danger); }
+</style>
+</head>
+<body>
+
+<div class="glow-orb"></div>
+<div class="glow-orb2"></div>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <div class="logo-badge">ServiceNow CSA · 2026</div>
+  <h1 class="title">CERTIFICATION<br>QUIZ TRAINER</h1>
+  <p class="subtitle">100 questions · All exam domains · Instant feedback</p>
+
+  <div class="stats-row">
+    <div class="stat-pill"><span class="num">100</span><span class="lbl">Questions</span></div>
+    <div class="stat-pill"><span class="num">5</span><span class="lbl">Domains</span></div>
+    <div class="stat-pill"><span class="num">60s</span><span class="lbl">Per Question</span></div>
+    <div class="stat-pill"><span class="num">70%</span><span class="lbl">Pass Mark</span></div>
+  </div>
+
+  <p style="font-size:0.85rem;color:var(--muted);margin-bottom:20px;font-family:var(--mono);">SELECT MODE</p>
+  <div class="mode-grid">
+    <div class="mode-card selected" onclick="selectMode(this,'practice')" data-mode="practice">
+      <div class="mode-icon">📚</div>
+      <div class="mode-name">Practice</div>
+      <div class="mode-desc">See answers after each question</div>
+    </div>
+    <div class="mode-card" onclick="selectMode(this,'exam')" data-mode="exam">
+      <div class="mode-icon">🎯</div>
+      <div class="mode-name">Exam Mode</div>
+      <div class="mode-desc">No hints, score at the end</div>
+    </div>
+    <div class="mode-card" onclick="selectMode(this,'speed')" data-mode="speed">
+      <div class="mode-icon">⚡</div>
+      <div class="mode-name">Speed Run</div>
+      <div class="mode-desc">30s per question, pressure test</div>
+    </div>
+  </div>
+
+  <button class="btn-start" onclick="startQuiz()">START QUIZ →</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="screen" style="min-height:100vh; justify-content:flex-start; padding-top:24px;">
+  <div class="quiz-header">
+    <div class="q-counter" id="qCounter">Q 1 / 100</div>
+    <div class="domain-tag" id="domainTag">Platform Navigation</div>
+    <div class="timer-box" id="timerBox">⏱ 0:60</div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:1%"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-text" id="qText"></div>
+    <div class="options-grid" id="optionsGrid"></div>
+    <div class="explanation-box" id="expBox"></div>
+  </div>
+
+  <div class="quiz-footer">
+    <div class="score-mini">Score: <span id="scoreMini">0</span> / <span id="totalMini">0</span></div>
+    <button class="btn-next" id="btnNext" onclick="nextQuestion()">NEXT →</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results" class="screen">
+  <div class="result-badge" id="resultBadge">🏆</div>
+  <h1 class="result-title" id="resultTitle">QUIZ COMPLETE</h1>
+  <p class="result-sub" id="resultSub"></p>
+
+  <div class="pass-msg" id="passMsg"></div>
+
+  <div class="score-circle-wrap">
+    <div class="score-circle" id="scoreCircle">
+      <div class="score-inner">
+        <div class="score-pct" id="scorePct">0%</div>
+        <div class="score-label">Score</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="domain-breakdown" id="domainBreakdown"></div>
+
+  <div class="btn-row">
+    <button class="btn-retry" onclick="restart()">↩ RESTART</button>
+    <button class="btn-start" onclick="restart()">TRY AGAIN</button>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  // DOMAIN 1: PLATFORM OVERVIEW & NAVIGATION (20 Qs)
+  {d:"Platform Navigation",q:"What is the primary purpose of the Application Navigator in ServiceNow?",o:["To manage database tables","To navigate between modules and applications","To configure automation workflows","To monitor system performance"],a:1,e:"The Application Navigator is the left-side panel that gives access to all modules and apps."},
+  {d:"Platform Navigation",q:"Which URL format is used to directly access a ServiceNow record using its sys_id?",o:["instance.service-now.com/sys_id.do","instance.service-now.com/nav_to.do?uri=tablename.do?sys_id=","instance.service-now.com/record/table/sys_id","instance.service-now.com/tablename?id=sys_id"],a:1,e:"The nav_to.do?uri= format is used to deep-link to specific records."},
+  {d:"Platform Navigation",q:"What does the 'sys_id' field represent in ServiceNow?",o:["A sequential record number","A unique 32-character GUID for every record","The record's creation timestamp","A human-readable record identifier"],a:1,e:"sys_id is a globally unique identifier (GUID) that uniquely identifies every record in ServiceNow."},
+  {d:"Platform Navigation",q:"What is the Next Experience UI in ServiceNow also known as?",o:["UI15","UI16","Polaris","Now UI"],a:2,e:"The Next Experience UI is codenamed Polaris and replaced the older UI16 interface."},
+  {d:"Platform Navigation",q:"Which ServiceNow feature allows users to pin frequently accessed modules?",o:["Bookmarks","Favorites","Shortcuts","Pins"],a:1,e:"Favorites let users pin frequently used modules and records for quick access from the navigator."},
+  {d:"Platform Navigation",q:"What is the purpose of a 'Homepage' in ServiceNow?",o:["A developer workspace for scripts","A dashboard showing widgets relevant to a user's role","The system administration console","The CMDB visualization page"],a:1,e:"Homepages are role-specific dashboards containing performance widgets and quick-access content."},
+  {d:"Platform Navigation",q:"In ServiceNow, what are 'breadcrumbs' used for?",o:["Tracking audit logs","Navigating back through previously visited pages","Filtering list views","Showing workflow states"],a:1,e:"Breadcrumbs show the navigation path and allow users to step back to parent pages."},
+  {d:"Platform Navigation",q:"Which of the following is true about ServiceNow's multi-instance architecture?",o:["All customers share one database","Each customer gets a dedicated instance with its own database","Instances share compute but not storage","One instance can be shared between two companies"],a:1,e:"ServiceNow's multi-instance model gives each customer a fully dedicated instance and database."},
+  {d:"Platform Navigation",q:"What does the 'Connect' sidebar in ServiceNow provide?",o:["Database connectivity tools","Real-time collaboration and chat within the platform","A code editor for scripts","Integration with external APIs"],a:1,e:"The Connect sidebar provides real-time collaboration, live chat, and activity feeds."},
+  {d:"Platform Navigation",q:"Which menu in ServiceNow allows an admin to impersonate another user?",o:["System Security > Impersonation","System Administrator > Impersonate User","User Management > Impersonate","Admin > Switch User"],a:1,e:"Admins access 'Impersonate User' from the profile menu or System Administrator section to test user experiences."},
+  {d:"Platform Navigation",q:"What is a 'module' in ServiceNow context?",o:["A JavaScript file","A link within an application that navigates to a page or record","A database table","An integration point"],a:1,e:"A module is a navigation link within an application group in the Application Navigator."},
+  {d:"Platform Navigation",q:"What is the purpose of 'System Properties' in ServiceNow?",o:["To define table schemas","To configure platform-wide settings and behavior","To manage user passwords","To schedule automated jobs"],a:1,e:"System Properties store key-value configuration settings that control platform-wide behaviors."},
+  {d:"Platform Navigation",q:"Where can a user find their personal notification preferences in ServiceNow?",o:["System Settings > Notifications","Profile > Notifications","Admin > User Preferences","System Admin > Notifications"],a:0,e:"Users manage their notification preferences under System Settings > Notifications."},
+  {d:"Platform Navigation",q:"What is a 'list view' in ServiceNow?",o:["A visualization of a workflow","A tabular display of multiple records from a table","A single record form","A dashboard widget"],a:1,e:"A list view shows multiple records in a table in a row-column format."},
+  {d:"Platform Navigation",q:"Which ServiceNow tool helps administrators monitor scheduled jobs and their execution?",o:["Flow Designer","System Scheduler","Job Monitor","Background Scripts"],a:1,e:"System Scheduler lets admins view, schedule, and monitor background jobs."},
+  {d:"Platform Navigation",q:"What is the purpose of 'Tags' in ServiceNow?",o:["To label records for personal organization and filtering","To assign security permissions","To categorize tables","To create workflow triggers"],a:0,e:"Tags are personal labels users apply to records for easier organization and later filtering."},
+  {d:"Platform Navigation",q:"What does 'global scope' mean in ServiceNow application development?",o:["Application accessible by all instances worldwide","Application artifacts accessible across all applications on the instance","A public API endpoint","A shared database table"],a:1,e:"Global scope artifacts (scripts, rules) are accessible from any application on the instance."},
+  {d:"Platform Navigation",q:"In ServiceNow, what is a 'record producer'?",o:["A scheduled job that creates records","A catalog item that creates a record in any table when submitted","A script that generates test data","An import set transformer"],a:1,e:"A record producer is a catalog item type that creates a record in a specified table when a user submits it."},
+  {d:"Platform Navigation",q:"What is the 'sys_created_on' field used for?",o:["Tracking the last modification date","Storing the date and time a record was created","Identifying the record creator's username","Storing record approval date"],a:1,e:"sys_created_on automatically captures the timestamp when a record is first created."},
+  {d:"Platform Navigation",q:"What is the role of the 'Dictionary' in ServiceNow?",o:["A spell-checker for text fields","A repository defining table and field metadata including type, length, and attributes","A translation tool for multilingual support","A glossary of ITSM terms"],a:1,e:"The Data Dictionary stores metadata about every table and field in the ServiceNow platform."},
+
+  // DOMAIN 2: USER MANAGEMENT & SECURITY (20 Qs)
+  {d:"User Management",q:"Which role grants full administrative access in ServiceNow?",o:["itil","super_user","admin","sys_admin"],a:2,e:"The 'admin' role provides full access to configure and administer the ServiceNow platform."},
+  {d:"User Management",q:"What is the difference between a role and a group in ServiceNow?",o:["They are identical concepts","Roles define permissions; groups organize users and can be assigned roles","Groups define permissions; roles organize users","Roles are for developers; groups are for end users"],a:1,e:"Roles define what a user can access/do; groups are collections of users that can be assigned roles."},
+  {d:"User Management",q:"What does ACL stand for in ServiceNow?",o:["Application Control Layer","Access Control List","Automated Configuration Logic","Authorization and Compliance Layer"],a:1,e:"ACL (Access Control List) defines rules that control read, write, create, and delete access to records and fields."},
+  {d:"User Management",q:"Which ACL type restricts access at the field level?",o:["Table ACL","Record ACL","Field ACL","Row ACL"],a:2,e:"Field-level ACLs control whether users can read or write to specific fields on a form."},
+  {d:"User Management",q:"What is the purpose of the 'itil' role in ServiceNow?",o:["Full admin access","Access to ITSM modules like Incident, Change, and Problem","Read-only access to all tables","Developer access only"],a:1,e:"The 'itil' role provides standard access for ITSM processes — incidents, changes, problems, requests."},
+  {d:"User Management",q:"What is a 'delegation' in the context of ServiceNow user management?",o:["Assigning admin rights permanently","Temporarily granting another user access to your approvals and tasks","Sharing login credentials","Elevating a user's role permanently"],a:1,e:"Delegation allows users to temporarily transfer their approval authority to another user, e.g., during vacation."},
+  {d:"User Management",q:"Where are user records stored in ServiceNow?",o:["cmdb_ci_user","sys_user","user_management","itsm_user"],a:1,e:"All user records are stored in the sys_user table."},
+  {d:"User Management",q:"What is an 'assignment group' in ServiceNow?",o:["A group of administrators","A team of agents responsible for handling specific types of records","A group of database tables","A security role container"],a:1,e:"Assignment groups are teams responsible for resolving specific types of incidents, changes, or tasks."},
+  {d:"User Management",q:"Which feature allows ServiceNow to authenticate users via an external identity provider?",o:["OAuth 2.0 only","SAML 2.0 SSO","LDAP only","Basic Authentication"],a:1,e:"ServiceNow supports SAML 2.0 for Single Sign-On with external identity providers like Okta, Azure AD."},
+  {d:"User Management",q:"What does LDAP integration in ServiceNow primarily enable?",o:["Database synchronization","Importing and authenticating users from a directory service like Active Directory","Automating email notifications","Integrating with external APIs"],a:1,e:"LDAP integration lets ServiceNow import user data and authenticate against Active Directory or other LDAP directories."},
+  {d:"User Management",q:"What happens when you add a role to a group in ServiceNow?",o:["Only the group admin gets the role","All users in the group inherit that role","The role must be manually assigned to each user","Nothing — groups and roles are unrelated"],a:1,e:"When a role is added to a group, all members of that group automatically inherit that role."},
+  {d:"User Management",q:"What is 'elevated privilege' in ServiceNow?",o:["A permanent admin role upgrade","Temporarily enabling high-security access for a session using the security_admin role","A way to bypass ACLs permanently","A debug mode for scripts"],a:1,e:"Elevated privilege temporarily grants security_admin access to make sensitive changes, requiring re-authentication."},
+  {d:"User Management",q:"Which table stores group membership records in ServiceNow?",o:["sys_user_group","sys_user_grmember","group_member","user_group_map"],a:1,e:"sys_user_grmember is the table that stores the many-to-many relationship between users and groups."},
+  {d:"User Management",q:"What is a 'VIP' flag on a user record used for?",o:["Granting admin privileges","Marking the user for priority handling in certain workflows","Giving the user a custom theme","Disabling notifications for the user"],a:1,e:"The VIP flag on a user record can trigger priority escalation logic in workflows and routing rules."},
+  {d:"User Management",q:"Which ServiceNow feature enforces password complexity and expiry policies?",o:["ACL Rules","Password Policy in System Properties","User Preferences","LDAP Integration"],a:1,e:"Password policies are configured in System Properties to enforce complexity, expiry, and lockout rules."},
+  {d:"User Management",q:"What does the 'active' field on a user record control?",o:["Whether the user has admin rights","Whether the user can log in to ServiceNow","Whether the user receives emails","Whether the user's records are visible"],a:1,e:"Setting a user record's 'active' field to false prevents them from logging in without deleting the record."},
+  {d:"User Management",q:"What is the purpose of 'User Criteria' in ServiceNow Service Catalog?",o:["To filter users in reports","To control who can see and order specific catalog items","To define user password rules","To assign roles automatically"],a:1,e:"User Criteria define conditions (roles, groups, location, etc.) that determine visibility of catalog items to users."},
+  {d:"User Management",q:"Which table do ServiceNow groups reside in?",o:["sys_group","sys_user_group","group_table","itsm_group"],a:1,e:"Groups are stored in the sys_user_group table."},
+  {d:"User Management",q:"What is 'row-level security' in ServiceNow achieved through?",o:["Field-level ACLs","Table-level ACLs with conditions","Record-level ACLs with script conditions","UI Policies"],a:2,e:"Record-level ACLs with script or field conditions enable row-level security, restricting access to specific records."},
+  {d:"User Management",q:"In ServiceNow, what does 'Contains Sensitive Data' flag on a table do?",o:["Encrypts all data in the table","Prevents the table from being queried via REST","Adds an audit trail for all record access","Marks the table for compliance reviews"],a:2,e:"Flagging a table as containing sensitive data enables access auditing so all record views are logged."},
+
+  // DOMAIN 3: DATABASE & TABLES (20 Qs)
+  {d:"Database Administration",q:"All tables in ServiceNow that extend the Task table inherit which fields?",o:["Only sys_id","All Task fields including state, priority, assignment group","Only the number field","Only active/inactive fields"],a:1,e:"Task table inheritance passes all fields — state, priority, assignment group, SLA, etc. — to child tables."},
+  {d:"Database Administration",q:"What is the purpose of a 'Reference field' in ServiceNow?",o:["To store large text","To link a field to a record in another table","To display a calculated value","To trigger a workflow"],a:1,e:"A Reference field creates a relationship between records in two tables, like a foreign key."},
+  {d:"Database Administration",q:"What is a 'Dot-walk' in ServiceNow?",o:["A UI navigation technique","Accessing fields from a referenced table using dot notation","A debugging tool","A list filtering method"],a:1,e:"Dot-walking uses dot notation (e.g., assigned_to.email) to access fields from a referenced record."},
+  {d:"Database Administration",q:"What does 'Table per class' inheritance mean in ServiceNow?",o:["Each class shares one table","Each extended table gets its own database table","All tables use the same schema","Tables are shared across applications"],a:1,e:"ServiceNow uses 'table per class' — each extended table gets its own physical table storing only its unique fields, with shared fields on the parent."},
+  {d:"Database Administration",q:"What is the 'Configuration Management Database' (CMDB) used for?",o:["Storing user credentials","Tracking configuration items and their relationships","Managing workflow configurations","Storing report definitions"],a:1,e:"The CMDB stores information about configuration items (CIs) like servers, applications, and their relationships."},
+  {d:"Database Administration",q:"What is the difference between a CI and an Asset in ServiceNow?",o:["They are the same","CIs represent operational/relationship data; Assets represent financial/procurement data","Assets are in CMDB; CIs are in the Asset module","CIs are for hardware only; Assets are for software only"],a:1,e:"CIs track operational configuration and relationships; Assets track financial lifecycle (procurement, cost, depreciation)."},
+  {d:"Database Administration",q:"What is an Import Set in ServiceNow?",o:["A set of exported update records","A staging table used to import and transform external data","A group of CMDB records","A configuration backup mechanism"],a:1,e:"Import Sets are staging tables where external data is loaded before being transformed and mapped to target tables."},
+  {d:"Database Administration",q:"What is the role of a 'Transform Map' in an Import Set?",o:["To define the import source format","To map source fields from the import table to target table fields","To schedule import jobs","To validate imported data"],a:1,e:"Transform Maps define how fields from the import staging table map to fields in the target ServiceNow table."},
+  {d:"Database Administration",q:"What does a 'Coalesce' field do in a Transform Map?",o:["Merges two fields into one","Acts as a unique key to match and update existing records instead of creating duplicates","Encrypts the field value","Ignores the field during import"],a:1,e:"Coalescing on a field means ServiceNow uses it as a unique key to update existing records rather than inserting duplicates."},
+  {d:"Database Administration",q:"What is the purpose of a 'Database View' in ServiceNow?",o:["A saved list filter","A virtual table joining fields from multiple tables for reporting","A UI display configuration","A CMDB relationship type"],a:1,e:"A Database View is a virtual table that joins fields from multiple tables, useful for reporting across related data."},
+  {d:"Database Administration",q:"Which table stores all field definitions (metadata) in ServiceNow?",o:["sys_table","sys_dictionary","field_registry","sys_schema"],a:1,e:"The sys_dictionary table is the Data Dictionary, storing metadata about every table and field."},
+  {d:"Database Administration",q:"What is a 'Choice List' field in ServiceNow?",o:["A field that links to another table","A dropdown field with predefined options stored in sys_choice","A field populated by a script","A multi-line text field"],a:1,e:"Choice List fields are dropdowns with values defined in the sys_choice table."},
+  {d:"Database Administration",q:"What does 'auditing' a table in ServiceNow enable?",o:["Real-time performance monitoring","Recording a history of all field changes on records in that table","Encrypting all data in the table","Scheduling backups of the table"],a:1,e:"Enabling auditing on a table creates an audit log of all changes to field values, stored in sys_audit."},
+  {d:"Database Administration",q:"What is the purpose of a 'Related List' on a ServiceNow form?",o:["To display the record's audit history only","To show records from another table that are related to the current record","To show field definitions","To display approval history"],a:1,e:"Related lists show records from another table that reference the current record, e.g., Tasks on an Incident."},
+  {d:"Database Administration",q:"Which ServiceNow feature allows you to define custom fields on a table without modifying the base table?",o:["Schema Editor","Dictionary Overrides","Table Extension","Scoped application fields"],a:0,e:"The Schema Editor (or Studio) lets admins add custom fields to existing or new tables."},
+  {d:"Database Administration",q:"What is the 'sys_class_name' field used for in ServiceNow?",o:["Storing the record's creation class","Identifying which extended table class a record belongs to","Defining the table's schema version","Storing the application scope"],a:1,e:"sys_class_name stores the specific class (child table) of a record when inheritance is used, enabling polymorphism."},
+  {d:"Database Administration",q:"What is a 'Many-to-Many' relationship in ServiceNow typically implemented with?",o:["A reference field","An M2M (junction) table","A list field","A database view"],a:1,e:"Many-to-many relationships in ServiceNow use a junction (M2M) table with reference fields pointing to both sides."},
+  {d:"Database Administration",q:"What does the 'max_length' attribute in the sys_dictionary define?",o:["Maximum number of records","Maximum character length for a string field","Maximum query execution time","Maximum file attachment size"],a:1,e:"max_length in the Data Dictionary defines the maximum number of characters allowed in a string/text field."},
+  {d:"Database Administration",q:"Which ServiceNow feature is used to define relationships between CI classes in the CMDB?",o:["Dependency Views","CI Relationship Types","CMDB Groups","Service Maps"],a:1,e:"CI Relationship Types define the named relationships (e.g., Runs on, Depends on) between configuration items in the CMDB."},
+  {d:"Database Administration",q:"What is the 'Number' field type used for in task-based tables?",o:["A sequence ID for database ordering","A human-readable auto-generated record identifier like INC0001234","A foreign key reference","A calculated numeric value"],a:1,e:"The Number field auto-generates human-readable identifiers (like INC0001234) using number sequences defined per table."},
+
+  // DOMAIN 4: AUTOMATION & PROCESS (20 Qs)
+  {d:"Process Automation",q:"A Business Rule set to run 'Before' the DB operation is best used for?",o:["Sending email notifications","Validating or modifying field values before saving","Updating related records after save","Logging audit history"],a:1,e:"'Before' business rules run before the record is written to the database — ideal for validation and field manipulation."},
+  {d:"Process Automation",q:"Which Client Script type runs every time a specific field value is changed?",o:["onLoad","onSubmit","onChange","onSave"],a:2,e:"onChange client scripts fire whenever the user changes the value of a specific field on the form."},
+  {d:"Process Automation",q:"What is the main difference between a Business Rule and a Client Script?",o:["Business Rules run in the browser; Client Scripts run on the server","Business Rules run on the server; Client Scripts run in the browser","They are functionally identical","Business Rules are for ITSM only"],a:1,e:"Business Rules execute server-side (database operations); Client Scripts execute client-side (browser)."},
+  {d:"Process Automation",q:"What is a 'UI Policy' used for in ServiceNow?",o:["Controlling access to records","Dynamically making fields mandatory, read-only, or hidden based on conditions","Sending emails based on field changes","Creating approval workflows"],a:1,e:"UI Policies dynamically control field behavior (mandatory, visible, read-only) on forms based on conditions — no scripting needed."},
+  {d:"Process Automation",q:"What is the purpose of a 'Script Include' in ServiceNow?",o:["A client-side utility script","A reusable server-side JavaScript library callable from other scripts","A scheduled automated job","A UI enhancement script"],a:1,e:"Script Includes are reusable server-side JavaScript classes/functions that can be called from business rules, workflows, etc."},
+  {d:"Process Automation",q:"What does Flow Designer replace in ServiceNow?",o:["Business Rules","Script Includes","The legacy Workflow Editor","UI Policies"],a:2,e:"Flow Designer is the modern no-code/low-code automation tool that replaced the older Workflow Editor."},
+  {d:"Process Automation",q:"What is an SLA (Service Level Agreement) in ServiceNow?",o:["A contract defining response/resolution time targets for records","A user access agreement","A database backup schedule","A workflow approval step"],a:0,e:"SLAs define time-based targets for responding to and resolving records (e.g., P1 incidents resolved within 4 hours)."},
+  {d:"Process Automation",q:"Which SLA breach type indicates the target time has been exceeded?",o:["At Risk","Breached","Paused","Cancelled"],a:1,e:"'Breached' means the SLA resolution or response target time has been exceeded."},
+  {d:"Process Automation",q:"What is the purpose of 'Inbound Email Actions' in ServiceNow?",o:["Sending automated email alerts","Processing incoming emails to create or update records","Filtering spam emails","Configuring SMTP settings"],a:1,e:"Inbound Email Actions process incoming emails to automatically create or update ServiceNow records like incidents."},
+  {d:"Process Automation",q:"What is a 'Scheduled Job' in ServiceNow?",o:["A manual task assigned to a user","An automated script that runs at defined time intervals","A workflow approval step","A report that runs on demand"],a:1,e:"Scheduled Jobs (Scheduled Scripts) are automated background scripts that run at configured intervals."},
+  {d:"Process Automation",q:"Which ServiceNow automation feature is used to create approval workflows for catalog requests?",o:["Business Rules","Approval Rules within Workflow/Flow Designer","Client Scripts","ACLs"],a:1,e:"Approval rules within Flow Designer or Workflow Editor route catalog requests to approvers automatically."},
+  {d:"Process Automation",q:"What triggers a 'Notification' in ServiceNow?",o:["Only manual triggers by admins","Events, record changes, or workflow actions based on configured conditions","Timer-based events only","User login events only"],a:1,e:"Notifications are triggered by events (system or custom), record condition changes, or explicit workflow actions."},
+  {d:"Process Automation",q:"In ServiceNow, what is an 'Event' used for?",o:["A user interface action","A message that triggers notifications or script actions when fired","A scheduled database operation","A CMDB relationship type"],a:1,e:"Events are fire-and-forget messages that can trigger notification sending, script actions, or other event handlers."},
+  {d:"Process Automation",q:"What is 'Orchestration' in ServiceNow?",o:["Manual task assignment","Automating tasks on remote systems like servers and cloud infrastructure","A reporting feature","A CMDB discovery method"],a:1,e:"Orchestration automates IT processes on external systems — like starting/stopping servers or provisioning cloud resources."},
+  {d:"Process Automation",q:"Which script type in ServiceNow runs only when the form is first loaded?",o:["onChange","onSubmit","onLoad","onSave"],a:2,e:"onLoad client scripts execute once when the form is first opened, used to set initial values or hide fields."},
+  {d:"Process Automation",q:"What is the purpose of 'Data Lookup Rules' in ServiceNow?",o:["To look up records in the CMDB","To automatically populate field values based on matching conditions without scripting","To validate field values against a list","To filter list views"],a:1,e:"Data Lookup Rules auto-populate fields (like priority) based on matching conditions on other fields, with no scripting."},
+  {d:"Process Automation",q:"What does the 'condition' field in a Business Rule control?",o:["The database table the rule applies to","When the rule executes based on field/record conditions","The script the rule runs","The order of rule execution"],a:1,e:"The condition field in a Business Rule defines the record-state criteria that must be true before the rule's script runs."},
+  {d:"Process Automation",q:"What is the 'order' field in Business Rules used for?",o:["Setting priority over ACLs","Controlling execution sequence when multiple rules apply to the same operation","Defining database index order","Setting the rule's active schedule"],a:1,e:"The order field determines the sequence in which multiple business rules fire for the same table/operation."},
+  {d:"Process Automation",q:"What is 'Discovery' in ServiceNow?",o:["A search feature for records","An automated process to detect and populate CMDB with network infrastructure data","A reporting tool","A user onboarding feature"],a:1,e:"ServiceNow Discovery automatically scans networks to find and update CMDB with infrastructure assets and their relationships."},
+  {d:"Process Automation",q:"What is the purpose of a 'Catalog Item' in ServiceNow Service Catalog?",o:["A CMDB configuration entry","An offering users can request from the service catalog","A report template","A scheduled job"],a:1,e:"Catalog Items are services or products users can request through the Service Catalog, like new software or hardware."},
+
+  // DOMAIN 5: ITSM & REPORTING (20 Qs)
+  {d:"ITSM & Reporting",q:"Which incident state means the issue is fixed but not yet confirmed by the caller?",o:["In Progress","On Hold","Resolved","Closed"],a:2,e:"'Resolved' means the agent believes the issue is fixed; the caller hasn't confirmed it yet. 'Closed' comes after confirmation."},
+  {d:"ITSM & Reporting",q:"What is a 'Problem' record in ITSM?",o:["Any ticket raised by a user","The root cause investigation of one or more incidents","An emergency change request","A failed change"],a:1,e:"A Problem record is created to investigate and document the root cause of recurring or major incidents."},
+  {d:"ITSM & Reporting",q:"What is the difference between a Normal and Standard change?",o:["They are the same","Normal requires full approval; Standard is pre-approved for routine low-risk changes","Standard requires more approvals","Normal changes are automated"],a:1,e:"Normal changes go through a full approval process; Standard changes are pre-approved recurring low-risk changes."},
+  {d:"ITSM & Reporting",q:"What is an 'Emergency Change' used for?",o:["Routine scheduled maintenance","Urgent changes needed to resolve a major incident with an expedited approval process","Pre-approved changes","Changes that skip all approvals"],a:1,e:"Emergency changes follow an expedited approval process to address critical situations like major incident resolutions."},
+  {d:"ITSM & Reporting",q:"What is 'Known Error' in ServiceNow ITSM?",o:["An incident with no resolution","A problem with an identified root cause and a workaround or fix","A failed change record","A misconfigured CI"],a:1,e:"A Known Error is a problem where the root cause is identified and a workaround or fix is available."},
+  {d:"ITSM & Reporting",q:"What is the purpose of a 'Workaround' in Problem Management?",o:["A permanent fix for an incident","A temporary solution that reduces impact while the root cause is resolved","An automated resolution script","A change request template"],a:1,e:"A workaround is a temporary solution to reduce impact of an incident or problem while a permanent fix is developed."},
+  {d:"ITSM & Reporting",q:"In Change Management, what is a 'CAB' (Change Advisory Board)?",o:["A database backup committee","A group that reviews and approves significant changes","An automated approval workflow","A CMDB audit board"],a:1,e:"The CAB is a group of stakeholders who review and authorize significant change requests before implementation."},
+  {d:"ITSM & Reporting",q:"What is 'Request Fulfillment' (RF) in ServiceNow?",o:["The process of resolving incidents","The process of handling standard service requests from users","Emergency change processing","CMDB update process"],a:1,e:"Request Fulfillment handles standard service requests from users — software installs, access requests, etc."},
+  {d:"ITSM & Reporting",q:"Which table stores Incident records in ServiceNow?",o:["task_incident","incident","itsm_incident","sys_incident"],a:1,e:"Incident records are stored in the 'incident' table, which extends the Task table."},
+  {d:"ITSM & Reporting",q:"What is the purpose of an 'Update Set' in ServiceNow?",o:["To bulk update user passwords","To capture configuration changes and migrate them between instances","To update CMDB records","To schedule system patches"],a:1,e:"Update Sets capture configuration changes (scripts, forms, workflows) so they can be moved from dev to test to production."},
+  {d:"ITSM & Reporting",q:"What happens when you 'commit' an Update Set in ServiceNow?",o:["It archives the changes","It applies the captured configuration changes to the current instance","It sends the update set to another instance","It deletes the staging records"],a:1,e:"Committing an Update Set applies all captured configuration changes to the target instance."},
+  {d:"ITSM & Reporting",q:"What is a 'Report' in ServiceNow used for?",o:["Automating record creation","Visualizing and summarizing data from tables for analysis","Sending notifications","Managing user access"],a:1,e:"Reports visualize and summarize data from ServiceNow tables in formats like charts, lists, and pivot tables."},
+  {d:"ITSM & Reporting",q:"What is a 'Dashboard' in ServiceNow?",o:["A single record detail view","A collection of reports and widgets providing a consolidated view of metrics","A workflow visualization","An admin configuration page"],a:1,e:"Dashboards aggregate multiple reports and widgets into a single view for monitoring KPIs and metrics."},
+  {d:"ITSM & Reporting",q:"What is the 'Priority' field on an Incident calculated from?",o:["Impact and Urgency","Severity and Category","Assignment group and SLA","Caller VIP status only"],a:0,e:"Priority is automatically calculated from Impact (breadth of effect) × Urgency (time sensitivity) using a priority matrix."},
+  {d:"ITSM & Reporting",q:"What does 'Impact' represent on an Incident?",o:["How quickly the issue needs to be resolved","The breadth of effect the incident has on the business","The technical severity of the error","The number of users affected only"],a:1,e:"Impact measures the business effect of an incident — how broadly it affects services, users, or business processes."},
+  {d:"ITSM & Reporting",q:"What is a 'Performance Analytics' indicator in ServiceNow?",o:["A single metric tracked over time against a target","A type of report","A CI performance monitor","An SLA definition"],a:0,e:"Performance Analytics indicators are time-series metrics tracked over time, with targets and breakdowns for trend analysis."},
+  {d:"ITSM & Reporting",q:"What is a 'service map' in ServiceNow CMDB?",o:["A geographic map of offices","A visual representation of a business service and its dependent CIs","A network topology diagram","A user journey map"],a:1,e:"A service map shows a business service and all the CIs it depends on, helping understand impact of CI failures."},
+  {d:"ITSM & Reporting",q:"Which ITSM process deals with restoring normal service operation as quickly as possible?",o:["Problem Management","Change Management","Incident Management","Request Fulfillment"],a:2,e:"Incident Management focuses on restoring normal service operation quickly with minimal business impact."},
+  {d:"ITSM & Reporting",q:"What is a 'Major Incident' in ServiceNow?",o:["Any incident with P3 priority","A high-priority incident with significant business impact requiring special handling","An incident older than 30 days","An incident without an assignment group"],a:1,e:"A Major Incident is a high-priority (P1/P2) incident with broad business impact, requiring a dedicated response process."},
+  {d:"ITSM & Reporting",q:"What is 'Knowledge Management' in ServiceNow?",o:["A document storage system","A system for creating, publishing, and sharing knowledge articles to help resolve issues faster","A training management tool","A CMDB documentation feature"],a:1,e:"Knowledge Management lets teams create and publish articles that help agents and users self-resolve issues faster."}
+];
+
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = 0;
+let mode = 'practice';
+let timerInterval;
+let timeLeft;
+let domainStats = {};
+
+function selectMode(el, m) {
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  mode = m;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  questions = shuffle(ALL_QUESTIONS);
+  current = 0; score = 0; answered = 0;
+  domainStats = {};
+  questions.forEach(q => {
+    if (!domainStats[q.d]) domainStats[q.d] = { correct: 0, total: 0 };
+    domainStats[q.d].total++;
+  });
+  showScreen('quiz');
+  loadQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function loadQuestion() {
+  const q = questions[current];
+  document.getElementById('qCounter').textContent = `Q ${current + 1} / ${questions.length}`;
+  document.getElementById('domainTag').textContent = q.d;
+  document.getElementById('progressFill').style.width = `${((current + 1) / questions.length) * 100}%`;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('scoreMini').textContent = score;
+  document.getElementById('totalMini').textContent = answered;
+  document.getElementById('expBox').className = 'explanation-box';
+  document.getElementById('expBox').textContent = '';
+  document.getElementById('btnNext').className = 'btn-next';
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  const keys = ['A', 'B', 'C', 'D'];
+  q.o.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span class="option-key">${keys[i]}</span><span>${opt}</span>`;
+    div.onclick = () => selectAnswer(i, div);
+    grid.appendChild(div);
+  });
+
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = mode === 'speed' ? 30 : 60;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      autoFail();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const box = document.getElementById('timerBox');
+  box.textContent = `⏱ 0:${timeLeft.toString().padStart(2, '0')}`;
+  box.className = timeLeft <= 10 ? 'timer-box danger' : 'timer-box';
+}
+
+function autoFail() {
+  answered++;
+  const q = questions[current];
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('disabled'));
+  opts[q.a].classList.add('correct');
+  if (mode === 'practice') showExplanation(false, q);
+  document.getElementById('btnNext').className = 'btn-next visible';
+  document.getElementById('scoreMini').textContent = score;
+  document.getElementById('totalMini').textContent = answered;
+}
+
+function selectAnswer(idx, el) {
+  if (el.classList.contains('disabled')) return;
+  clearInterval(timerInterval);
+  answered++;
+  const q = questions[current];
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('disabled'));
+
+  const isCorrect = idx === q.a;
+  if (isCorrect) {
+    score++;
+    domainStats[q.d].correct++;
+    el.classList.add('correct');
+  } else {
+    el.classList.add('wrong');
+    opts[q.a].classList.add('correct');
+  }
+
+  if (mode === 'practice') showExplanation(isCorrect, q);
+  document.getElementById('btnNext').className = 'btn-next visible';
+  document.getElementById('scoreMini').textContent = score;
+  document.getElementById('totalMini').textContent = answered;
+}
+
+function showExplanation(correct, q) {
+  const box = document.getElementById('expBox');
+  box.textContent = (correct ? '✓ Correct! ' : '✗ Incorrect. ') + q.e;
+  box.className = `explanation-box show ${correct ? 'correct-exp' : 'wrong-exp'}`;
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResults();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  clearInterval(timerInterval);
+  showScreen('results');
+  const pct = Math.round((score / questions.length) * 100);
+  const pass = pct >= 70;
+
+  document.getElementById('resultBadge').textContent = pass ? '🏆' : '📚';
+  document.getElementById('resultTitle').textContent = pass ? 'WELL DONE!' : 'KEEP STUDYING';
+  document.getElementById('resultSub').textContent = `You answered ${score} out of ${questions.length} questions correctly`;
+  document.getElementById('scorePct').textContent = `${pct}%`;
+  document.getElementById('scoreCircle').style.setProperty('--pct', `${pct * 3.6}deg`);
+
+  const passMsg = document.getElementById('passMsg');
+  passMsg.className = `pass-msg ${pass ? 'pass' : 'fail'}`;
+  passMsg.textContent = pass ? '✓ PASSING SCORE — Exam Ready!' : '✗ Below 70% — More practice needed';
+
+  const breakdown = document.getElementById('domainBreakdown');
+  breakdown.innerHTML = '';
+  Object.entries(domainStats).forEach(([d, s]) => {
+    const dpct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+    breakdown.innerHTML += `
+      <div class="domain-row">
+        <div class="d-name">${d}</div>
+        <div class="d-bar"><div class="d-fill" style="width:${dpct}%"></div></div>
+        <div class="d-score">${s.correct}/${s.total} &nbsp;·&nbsp; ${dpct}%</div>
+      </div>`;
+  });
+}
+
+function restart() {
+  showScreen('home');
+}
+</script>
+</body>
+</html>
